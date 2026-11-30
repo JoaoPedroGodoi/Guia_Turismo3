@@ -3,14 +3,26 @@ import { AppError } from '../utils/AppError';
 
 export class LugarService {
   // Cria um novo lugar turístico associado a uma categoria
-  async criarLugar(nome: string, descricao: string, categoriaId: number, latitude?: number, longitude?: number) {
-    // Verifica se a categoria existe antes de tentar associar
-    const categoria = await prisma.categoria.findUnique({
-      where: { id: categoriaId },
-    });
+  // Categoria e foto são opcionais; a foto pode ser uma URL ou um data URL (base64).
+  async criarLugar(
+    nome: string,
+    descricao: string,
+    categoriaId?: number,
+    latitude?: number,
+    longitude?: number,
+    usuarioId?: number,
+    urlFoto?: string
+  ) {
+    if (!nome || !descricao) {
+      throw new AppError('Nome e descrição são obrigatórios.', 400);
+    }
 
-    if (!categoria) {
-      throw new AppError('A categoria informada não existe.', 404);
+    // Verifica se a categoria existe antes de tentar associar
+    if (categoriaId) {
+      const categoria = await prisma.categoria.findUnique({ where: { id: categoriaId } });
+      if (!categoria) {
+        throw new AppError('A categoria informada não existe.', 404);
+      }
     }
 
     const lugar = await prisma.lugar.create({
@@ -20,7 +32,10 @@ export class LugarService {
         categoriaId,
         latitude,
         longitude,
+        usuarioId,
+        galeria: urlFoto ? { create: { urlFoto } } : undefined,
       },
+      include: { galeria: true },
     });
 
     return lugar;
@@ -47,6 +62,15 @@ export class LugarService {
     return lugares;
   }
 
+  // Lista só os lugares do usuário logado
+  async listarLugaresDoUsuario(usuarioId: number) {
+    return prisma.lugar.findMany({
+      where: { usuarioId },
+      include: { galeria: true },
+      orderBy: { criadoEm: 'desc' },
+    });
+  }
+
   // Busca detalhes de um único lugar pelo ID
   async buscarLugarPorId(id: number) {
     const lugar = await prisma.lugar.findUnique({
@@ -65,11 +89,14 @@ export class LugarService {
   }
 
   // Atualiza as informações básicas de um lugar
-  async atualizarLugar(id: number, dados: { nome?: string; descricao?: string; categoriaId?: number; latitude?: number; longitude?: number }) {
+  async atualizarLugar(id: number, usuarioId: number | undefined, dados: { nome?: string; descricao?: string; categoriaId?: number; latitude?: number; longitude?: number }) {
     const lugarExiste = await prisma.lugar.findUnique({ where: { id } });
 
     if (!lugarExiste) {
       throw new AppError('Lugar não encontrado.', 404);
+    }
+    if (lugarExiste.usuarioId !== usuarioId) {
+      throw new AppError('Você não pode alterar este lugar.', 403);
     }
 
     if (dados.categoriaId) {
@@ -86,11 +113,14 @@ export class LugarService {
   }
 
   // Deleta um lugar. Pela configuração 'onDelete: Cascade', as fotos da galeria também serão apagadas no banco.
-  async deletarLugar(id: number) {
+  async deletarLugar(id: number, usuarioId?: number) {
     const lugarExiste = await prisma.lugar.findUnique({ where: { id } });
 
     if (!lugarExiste) {
       throw new AppError('Lugar não encontrado.', 404);
+    }
+    if (lugarExiste.usuarioId !== usuarioId) {
+      throw new AppError('Você não pode apagar este lugar.', 403);
     }
 
     await prisma.lugar.delete({
