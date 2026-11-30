@@ -46,6 +46,13 @@ export class UsuarioController {
     });
   }
 
+  // Login com Google (recebe o ID token do Firebase)
+  async loginGoogle(req: Request, res: Response) {
+    const authData = await usuarioService.loginGoogle(req.body.idToken);
+
+    res.status(200).json({ status: 'success', data: authData });
+  }
+
   // Lida com a requisição de listar usuários
   async listar(req: Request, res: Response) {
     const usuarios = await usuarioService.listarUsuarios();

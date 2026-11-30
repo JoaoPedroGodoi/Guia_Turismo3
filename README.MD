@@ -50,6 +50,7 @@ O projeto utiliza a seguinte estrutura:
    DIRECT_URL="postgresql://usuario:senha@host:porta/banco_de_dados"
    PORT=3000
    JWT_SECRET="chave_secreta"
+FIREBASE_PROJECT_ID="laivyproject"   # projeto Firebase usado no login Google
    ```
 
 5. Sincronizar o schema com o banco de dados (o uso estrito da versão 7.10.0 garantirá o funcionamento correto do comando push):

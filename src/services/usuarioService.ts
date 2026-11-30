@@ -2,6 +2,13 @@ import prisma from '../prisma';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { AppError } from '../utils/AppError';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+// Chaves públicas com que o Google assina os tokens do Firebase.
+const JWKS = createRemoteJWKSet(
+  new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')
+);
+const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'laivyproject';
 
 export type DadosUsuario = {
   nome: string;
@@ -66,7 +73,8 @@ export class UsuarioService {
       where: { email },
     });
 
-    if (!usuario) {
+    // Conta criada pelo Google não tem senha: não entra por e-mail/senha
+    if (!usuario || !usuario.senha) {
       throw new AppError('Email ou senha incorretos.', 401);
     }
 
@@ -89,6 +97,40 @@ export class UsuarioService {
         email: usuario.email,
       },
     };
+  }
+
+  // Login com Google: valida o ID token do Firebase e devolve o JWT da API
+  async loginGoogle(idToken: string) {
+    if (!idToken) throw new AppError('Token do Google não informado.', 400);
+
+    let payload;
+    try {
+      ({ payload } = await jwtVerify(idToken, JWKS, {
+        issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+        audience: FIREBASE_PROJECT_ID,
+      }));
+    } catch {
+      throw new AppError('Token do Google inválido.', 401);
+    }
+
+    const email = payload.email as string | undefined;
+    if (!email) throw new AppError('Conta Google sem e-mail.', 401);
+
+    // Cria o usuário na primeira vez; nas próximas só reaproveita
+    const usuario = await prisma.usuario.upsert({
+      where: { email },
+      update: {},
+      create: {
+        email,
+        nome: (payload.name as string) || email,
+        avatar: payload.picture as string | undefined,
+      },
+    });
+
+    const secret = process.env.JWT_SECRET || 'chave_secreta_padrao';
+    const token = jwt.sign({ id: usuario.id }, secret, { expiresIn: '1d' });
+
+    return { token, usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email } };
   }
 
   // Lista todos os usuários (sem exibir a senha)

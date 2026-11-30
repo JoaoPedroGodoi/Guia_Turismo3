@@ -10,7 +10,7 @@ model Usuario {
   id        Int        @id @default(autoincrement())
   nome      String
   email     String     @unique
-  senha     String
+  senha     String?   // nulo para contas criadas pelo login Google
   avatar    String?
   cidade    String?
   idade     Int?
