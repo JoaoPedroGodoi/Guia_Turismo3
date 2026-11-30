@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../service/gps_service.dart';
+import '../services/gps_service.dart';
 
 class GpsController extends ChangeNotifier {
   final GpsService _servico = GpsService();

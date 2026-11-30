@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-import '../service/auth_service.dart';
+import '../services/auth_service.dart';
 
 class AuthController extends ChangeNotifier {
   final AuthService _servico = AuthService();

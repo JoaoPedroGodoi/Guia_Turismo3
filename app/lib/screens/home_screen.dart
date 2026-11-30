@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/lugar_controller.dart';
 import 'cadastro_screen.dart';
-import 'foto_lugar.dart';
+import '../widgets/foto_lugar.dart';
 import 'mapa_screen.dart';
 
 class HomeScreen extends StatefulWidget {

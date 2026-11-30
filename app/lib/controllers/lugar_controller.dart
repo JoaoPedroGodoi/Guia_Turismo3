@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/lugar.dart';
-import '../service/api_service.dart';
-import '../service/lugar_service.dart';
+import '../services/api_service.dart';
+import '../services/lugar_service.dart';
 
 class LugarController extends ChangeNotifier {
   final LugarService _servico = LugarService();

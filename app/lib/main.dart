@@ -6,6 +6,7 @@ import 'controllers/auth_controller.dart';
 import 'controllers/gps_controller.dart';
 import 'controllers/lugar_controller.dart';
 import 'screens/splash_screen.dart';
+import 'themes/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,10 +26,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tema = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-      useMaterial3: true,
-    );
+    final tema = AppTheme.claro;
     if (!firebaseOk) {
       return MaterialApp(
         theme: tema,
