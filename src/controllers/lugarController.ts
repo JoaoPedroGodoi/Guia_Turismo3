@@ -6,9 +6,17 @@ const lugarService = new LugarService();
 export class LugarController {
   // Cria um registro de lugar
   async criarLugar(req: Request, res: Response) {
-    const { nome, descricao, categoriaId, latitude, longitude } = req.body;
+    const { nome, descricao, categoriaId, latitude, longitude, urlFoto } = req.body;
 
-    const lugar = await lugarService.criarLugar(nome, descricao, Number(categoriaId), latitude, longitude);
+    const lugar = await lugarService.criarLugar(
+      nome,
+      descricao,
+      categoriaId ? Number(categoriaId) : undefined,
+      latitude,
+      longitude,
+      req.usuarioId,
+      urlFoto
+    );
 
     res.status(201).json({ status: 'success', data: lugar });
   }
@@ -19,6 +27,13 @@ export class LugarController {
     const limite = req.query.limite ? Number(req.query.limite) : 10;
 
     const lugares = await lugarService.listarLugares(pagina, limite);
+
+    res.status(200).json({ status: 'success', data: lugares });
+  }
+
+  // Lista os lugares do usuário logado
+  async listarMeusLugares(req: Request, res: Response) {
+    const lugares = await lugarService.listarLugaresDoUsuario(req.usuarioId!);
 
     res.status(200).json({ status: 'success', data: lugares });
   }
@@ -42,7 +57,7 @@ export class LugarController {
       dados.categoriaId = Number(dados.categoriaId);
     }
 
-    const lugar = await lugarService.atualizarLugar(id, dados);
+    const lugar = await lugarService.atualizarLugar(id, req.usuarioId, dados);
 
     res.status(200).json({ status: 'success', data: lugar });
   }
@@ -51,7 +66,7 @@ export class LugarController {
   async deletarLugar(req: Request, res: Response) {
     const id = Number(req.params.id);
 
-    const resposta = await lugarService.deletarLugar(id);
+    const resposta = await lugarService.deletarLugar(id, req.usuarioId);
 
     res.status(200).json({ status: 'success', data: resposta });
   }

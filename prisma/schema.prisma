@@ -23,6 +23,7 @@ model Usuario {
   isAdmin   Boolean    @default(false)
   criadoEm  DateTime   @default(now())
   favoritos Favorito[]
+  lugares   Lugar[]
 }
 
 model Categoria {
@@ -38,8 +39,10 @@ model Lugar {
   descricao   String
   latitude    Float?
   longitude   Float?
-  categoriaId Int
-  categoria   Categoria  @relation(fields: [categoriaId], references: [id])
+  categoriaId Int?
+  categoria   Categoria? @relation(fields: [categoriaId], references: [id])
+  usuarioId   Int?
+  usuario     Usuario?   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   criadoEm    DateTime   @default(now())
   galeria     Galeria[]
   favoritos   Favorito[]

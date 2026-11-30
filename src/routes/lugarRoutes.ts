@@ -9,6 +9,8 @@ const lugarController = new LugarController();
 lugarRoutes.get('/lugares', lugarController.listarLugares);
 lugarRoutes.get('/lugares/:id', lugarController.buscarLugar);
 
+lugarRoutes.get('/meus-lugares', authMiddleware, lugarController.listarMeusLugares);
+
 // Rotas de criação e edição de Lugar (exigem Token)
 lugarRoutes.post('/lugares', authMiddleware, lugarController.criarLugar);
 lugarRoutes.put('/lugares/:id', authMiddleware, lugarController.atualizarLugar);
